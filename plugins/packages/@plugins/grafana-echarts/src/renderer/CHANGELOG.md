@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.30.0](https://github.com/grafana/dataviz/compare/grafana-echarts-renderer/v0.29.0...grafana-echarts-renderer/v0.30.0) (2026-12-28)
+
+
+### 🎉 Features
+
+* **candlestick:** join several input frames as core does ([#1062](https://github.com/grafana/dataviz/issues/1062)) ([303d1b6](https://github.com/grafana/dataviz/commit/303d1b6bb718e823ef38a16521f9cfff2ef5d5c2))
+* **cartesian:** annotation clustering option, as core Time series ([#1063](https://github.com/grafana/dataviz/issues/1063)) ([70b3f06](https://github.com/grafana/dataviz/commit/70b3f06b220a31886135eebe1ac0ddd20314c7bc))
+* **heatmap:** histogram and color scale in the tooltip ([#1128](https://github.com/grafana/dataviz/issues/1128)) ([a4ba67d](https://github.com/grafana/dataviz/commit/a4ba67d5356fca8eae80e963dae7c2fd63ffb486))
+* **heatmap:** y and xy drag selection like core ([316953e](https://github.com/grafana/dataviz/commit/316953ea7979b53e129df41dc3795164d2ad4594))
+* **hierarchy:** suggest the flame graph first for profiles ([#1155](https://github.com/grafana/dataviz/issues/1155)) ([98f4361](https://github.com/grafana/dataviz/commit/98f43610748c03a90cd7c514d0da0a4e3857f6cd))
+* **relations:** let a dashboard turn off filters on a derived node by name ([b389060](https://github.com/grafana/dataviz/commit/b3890602f9c3f06a8ac022c6fb3171510f1ed9a2))
+
+
+### 🐛 Bug Fixes
+
+* **echarts:** keep the shared crosshair while the pointer is on a core panel ([7cbf967](https://github.com/grafana/dataviz/commit/7cbf96760ae03d2e20c8f3dffb71dbd52025efd7))
+* **heatmap:** keep the top bucket label when labels overlap ([ce747ed](https://github.com/grafana/dataviz/commit/ce747ed07ba779c6bd78cd9a20399118adb19bf3))
+* **hierarchy:** keep sunburst labels inside their arcs ([b0ced00](https://github.com/grafana/dataviz/commit/b0ced009b2f65c4205169806e47474b12c029e08))
+* **timeline:** show the state under the pointer in the All tooltip ([#1109](https://github.com/grafana/dataviz/issues/1109)) ([82c77df](https://github.com/grafana/dataviz/commit/82c77df6be321d92f4987817d0ef7541ebb23b3d))
+
 ## [0.29.0](https://github.com/grafana/dataviz/compare/grafana-echarts-renderer/v0.28.0...grafana-echarts-renderer/v0.29.0) (2026-12-18)
 
 
