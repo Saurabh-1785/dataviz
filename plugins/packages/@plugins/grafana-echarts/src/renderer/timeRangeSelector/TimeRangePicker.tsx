@@ -18,6 +18,8 @@ import { formattedRange } from './pickerLabelHelpers';
 import { TimePickerButtonLabel } from './TimePickerButtonLabel';
 import { TimePickerTooltip } from './TimePickerTooltip';
 
+// The picker shell and timezone helpers derive from Grafana UI (Apache-2.0).
+// https://github.com/grafana/grafana/tree/b231896a5c7d9de5a5569e09650ea38b9962e66e/packages/grafana-ui/src
 export function TimeRangePicker(props: TimeRangePickerProps) {
   const [isOpen, setOpen] = useState(false);
 
@@ -158,6 +160,7 @@ export function TimeRangePicker(props: TimeRangePickerProps) {
               >
                 <TimeRangeSelector
                   className={styles.selector}
+                  // Use the popover width so wide screens keep the compact tabs.
                   widthOverride={300}
                   compactDesign="tabs"
                   hideTimeZone
