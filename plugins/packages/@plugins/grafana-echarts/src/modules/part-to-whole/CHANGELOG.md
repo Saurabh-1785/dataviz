@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.6.0](https://github.com/grafana/dataviz/compare/piechart/v0.5.0...piechart/v0.6.0) (2026-12-28)
+
+
+### 🐛 Bug Fixes
+
+* **echarts:** end the crosshair on leave after a late core hover ([41f9cd2](https://github.com/grafana/dataviz/commit/41f9cd2b879a48c0f1758e70f2795838d28b3999))
+* **echarts:** keep the shared crosshair while the pointer is on a core panel ([7cbf967](https://github.com/grafana/dataviz/commit/7cbf96760ae03d2e20c8f3dffb71dbd52025efd7))
+* **echarts:** keep the shared crosshair while the pointer is on a core panel ([499f5fd](https://github.com/grafana/dataviz/commit/499f5fd735a6d3700424f20b51c5c87735752cc8))
+
 ## [0.5.0](https://github.com/grafana/dataviz/compare/piechart/v0.4.0...piechart/v0.5.0) (2026-12-18)
 
 
