@@ -78,11 +78,10 @@ describe('renderer.package.json', () => {
   });
 
   test('accepts the workspace version and rejects the next minor for the bounded Grafana peers', () => {
-    // The workspace installs @grafana/ui and @grafana/data 13.3.2, and 13.4 does not build with the panel.
-    const bounded = { '@grafana/ui': '>=13.3.0 <13.4.0', '@grafana/data': '>=13.3.0 <13.4.0' };
+    const bounded = { '@grafana/ui': '>=13.4.1 <13.5.0', '@grafana/data': '>=13.4.1 <13.5.0' };
     const at = (ui, data) => ({ ...expectedValues(), installedPeers: { '@grafana/ui': ui, '@grafana/data': data } });
-    assert.deepEqual(templateProblems({ ...readTemplate(), peerDependencies: bounded }, at('13.3.2', '13.3.2')), []);
-    const fields = templateProblems({ ...readTemplate(), peerDependencies: bounded }, at('13.4.0', '13.3.2')).map(
+    assert.deepEqual(templateProblems({ ...readTemplate(), peerDependencies: bounded }, at('13.4.1', '13.4.1')), []);
+    const fields = templateProblems({ ...readTemplate(), peerDependencies: bounded }, at('13.5.0', '13.4.1')).map(
       (problem) => problem.split(':')[0]
     );
     assert.deepEqual(fields, ['peerDependencies.@grafana/ui']);

@@ -1,14 +1,25 @@
 import { rangeUtil } from '@grafana/data';
+import { TimeRangeSelector } from '@grafana/ui/unstable';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import React from 'react';
-import { TimeRangeSelector } from './TimeRangeSelector';
 
 const value = rangeUtil.convertRawToRange({ from: '2026-11-01 10:00:00', to: '2026-11-02 11:00:00' }, 'utc');
 
 function setup() {
   const onChange = jest.fn();
-  render(<TimeRangeSelector value={value} timeZone="utc" onChange={onChange} />);
+  render(
+    <TimeRangeSelector
+      widthOverride={300}
+      compactDesign="tabs"
+      hideTimeZone
+      hideFiscalYear
+      onChangeTimeZone={() => {}}
+      value={value}
+      timeZone="utc"
+      onChange={onChange}
+    />
+  );
   return { user: userEvent.setup(), onChange };
 }
 

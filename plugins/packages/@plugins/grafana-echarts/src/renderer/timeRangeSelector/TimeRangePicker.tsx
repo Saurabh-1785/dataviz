@@ -4,6 +4,7 @@ import { type GrafanaTheme2, type TimeOption, type TimeRange } from '@grafana/da
 import { t } from '@grafana/i18n';
 import { type TimeZone } from '@grafana/schema';
 import { ButtonGroup, Portal, ToolbarButton, Tooltip, useStyles2, useTheme2, type WeekStart } from '@grafana/ui';
+import { TimeRangeSelector } from '@grafana/ui/unstable';
 import { useDialog } from '@react-aria/dialog';
 import { FocusScope } from '@react-aria/focus';
 import { useOverlay } from '@react-aria/overlays';
@@ -13,11 +14,9 @@ import { rootClassName } from '../rootStyles';
 import { flipWhenShort, MAX_HEIGHT_VAR } from './floating';
 import { getModalStyles } from './getModalStyles';
 import { selectors } from './selectors';
-import { getQuickOptions } from './options';
 import { formattedRange } from './pickerLabelHelpers';
 import { TimePickerButtonLabel } from './TimePickerButtonLabel';
 import { TimePickerTooltip } from './TimePickerTooltip';
-import { TimeRangeSelector } from './TimeRangeSelector';
 
 export function TimeRangePicker(props: TimeRangePickerProps) {
   const [isOpen, setOpen] = useState(false);
@@ -130,7 +129,7 @@ export function TimeRangePicker(props: TimeRangePickerProps) {
           aria-label={t('time-picker.range-picker.current-time-selected', 'Time range selected: {{currentTimeRange}}', {
             currentTimeRange,
           })}
-          aria-controls="TimeRangeSelector"
+          aria-controls="TimePickerContent"
           onClick={onToolbarButtonSwitch}
           icon={timePickerIcon}
           isOpen={isOpen}
@@ -158,11 +157,17 @@ export function TimeRangePicker(props: TimeRangePickerProps) {
                 {...dialogProps}
               >
                 <TimeRangeSelector
+                  className={styles.selector}
+                  widthOverride={300}
+                  compactDesign="tabs"
+                  hideTimeZone
+                  hideFiscalYear
+                  onChangeTimeZone={() => {}}
                   timeZone={timeZone}
                   fiscalYearStartMonth={fiscalYearStartMonth}
                   value={value}
                   onChange={onChange}
-                  quickOptions={quickRanges || getQuickOptions()}
+                  quickOptions={quickRanges}
                   history={history}
                   showHistory={!props.hideHistory}
                   hideQuickRanges={hideQuickRanges}
@@ -183,6 +188,12 @@ export const getStyles = (theme: GrafanaTheme2) => {
       position: 'relative',
       display: 'flex',
       verticalAlign: 'middle',
+    }),
+    selector: css({
+      // Sandboxed hosts can deny clipboard access.
+      '& [data-testid="data-testid TimePicker copy button"], & [data-testid="data-testid TimePicker paste button"]': {
+        display: 'none',
+      },
     }),
     backdrop: css({
       display: 'none',
