@@ -1,5 +1,5 @@
 import { getDuplicateFieldIssue, getFieldShapeIssue, getTextNumberIssue } from './dataShape';
-import { type Field, formattedValueToString, getFieldDisplayName } from '@grafana/data';
+import { type DataFrame, type Field, formattedValueToString, getFieldDisplayName } from '@grafana/data';
 import { BarAlignment, StackingMode } from '@grafana/schema';
 import { type BarSeriesOption, type MarkLineComponentOption } from 'echarts';
 import {
@@ -118,6 +118,13 @@ function hasXYSeries(ctx: Pick<ChartContext, 'frames' | 'seriesType'>): boolean 
   return framesHaveTimeField(ctx.frames) || isNumberXScatter(ctx.seriesType, false);
 }
 
+/** The X field of each `[x, value]` series, in series order. A frame with no series gives none. */
+function seriesXFields(frames: DataFrame[]): Field[] {
+  const xFields: Field[] = [];
+  forEachTimeSeriesField(frames, ({ timeField }) => xFields.push(timeField));
+  return xFields;
+}
+
 /**
  * The data issue of a scatter on a number x axis with no series: no frame has a second number field to draw
  * against the first. Core XY chart shows "No data" for the same frames. `ctx.frames` are the frames before the
@@ -146,9 +153,12 @@ function buildTimeOption(
 ): EChartCartesianSeriesOption | null {
   const { theme, options, formatValue, timeZone } = ctx;
   const timeCtx = { ...ctx, frames: cartesianTimeFrames(ctx) };
-  // The X field of the number x axis: the tick labels have its unit and decimals.
+  // The X field of the number x axis: the X field of the first series, as core XY chart. The axis has its name,
+  // unit and decimals. With no series (the legend hides each of them), it is the first X field of the frames.
   const numberX = !framesHaveTimeField(ctx.frames);
-  const xField = numberX ? timeCtx.frames.map(resolveTimeField).find((field) => field != null) : undefined;
+  const xField = numberX
+    ? (seriesXFields(timeCtx.frames)[0] ?? timeCtx.frames.map(resolveTimeField).find((field) => field != null))
+    : undefined;
 
   // Support rendering time without series
   const cartSeries = timeSeriesToEChartsOption(timeCtx, { horizontal: false, plotLength: plotWidth }) ?? [];
@@ -705,8 +715,7 @@ export const cartesianChartModule: ChartModule = {
       return undefined;
     }
     // The X field of each series, in series order. The header has its name, unit and decimals.
-    const xFields: Field[] = [];
-    forEachTimeSeriesField(cartesianTimeFrames(ctx), ({ timeField }) => xFields.push(timeField));
+    const xFields = seriesXFields(cartesianTimeFrames(ctx));
     const formatters = getFieldValueFormatters(xFields, ctx.theme, ctx.timeZone);
     return (item) => {
       const x: unknown = Array.isArray(item.value) ? item.value[0] : undefined;

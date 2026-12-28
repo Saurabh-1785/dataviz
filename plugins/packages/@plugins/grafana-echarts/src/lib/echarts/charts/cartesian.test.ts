@@ -565,3 +565,31 @@ describe('cartesian scatter: number x axis, fields with one name (#1065)', () =>
     ]);
   });
 });
+
+describe('cartesian scatter: number x axis, X field of the axis (#1065)', () => {
+  // Query A has one number field, so it draws no series. Query B draws Speed against Distance.
+  // The axis is that of the first series, as core XY chart (`xySeries[0].x.field`).
+  it('takes the name and the unit from the X field of the first series, not from a frame with one number field', () => {
+    const temperature = toDataFrame({
+      refId: 'A',
+      fields: [{ name: 'Temperature', type: FieldType.number, values: [20, 21], config: { unit: 'celsius' } }],
+    });
+    const trip = toDataFrame({
+      refId: 'B',
+      fields: [
+        { name: 'Distance', type: FieldType.number, values: [1, 2], config: { unit: 'lengthkm' } },
+        { name: 'Speed', type: FieldType.number, values: [50, 60], config: { unit: 'velocitykmh' } },
+      ],
+    });
+    const ctx = context([temperature, trip], {}, 'scatter');
+    const { xAxis } = build(ctx) as {
+      xAxis: { name: string; axisLabel: { formatter: (value: number) => string } };
+    };
+
+    expect(xAxis.name).toBe('Distance');
+    expect(xAxis.axisLabel.formatter(2)).toBe('2 km');
+    // The tooltip header has the same field.
+    const header = cartesianChartModule.getTooltipHeaderFormatter?.(ctx);
+    expect(header?.({ value: [2, 60], seriesIndex: 0 })).toMatchObject({ label: 'Distance', value: '2 km' });
+  });
+});
