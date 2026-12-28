@@ -586,7 +586,7 @@ describe('EChartsTooltip', () => {
         const row = screen.getByText(time).parentElement!.parentElement!;
         expect(within(row).getByText(title).closest('a')).toHaveAttribute('href', href);
       }
-      expect(screen.getAllByRole('link')).toHaveLength(2);
+      expect(screen.getAllByRole('menuitem')).toHaveLength(2);
     });
 
     // The header of a cluster has a z-index, for its shadow over the list. jsdom has no layout, so the
