@@ -6,6 +6,7 @@ import { describe, test } from 'node:test';
 import {
   RELEASE_FILES,
   expectedValues,
+  rangeAccepts,
   readTemplate,
   readVersion,
   releaseFileProblems,
@@ -78,16 +79,20 @@ describe('renderer.package.json', () => {
     assert.deepEqual(withPeers({ react: '19.x', '@emotion/css': '11.13.5' }), []);
   });
 
-  test('only advertises Grafana peers built by the TableNG sandbox', () => {
-    // The sandbox bundles the workspace table and renderer together. A wider range would
-    // need a build for each additional release, including patch releases (dataviz#830).
+  test('Grafana peers exclude the broken TableNG release and accept later 13.4 patches', () => {
     const require = createRequire(import.meta.url);
     const table = require('../../../@grafana/table/package.json');
     const renderer = readTemplate();
     for (const peer of ['@grafana/ui', '@grafana/data']) {
+      const range = renderer.peerDependencies[peer];
       const { version } = require(`${peer}/package.json`);
-      assert.equal(renderer.peerDependencies[peer], version, `Renderer ${peer}`);
       assert.equal(table.devDependencies[peer], version, `Table build ${peer}`);
+      assert.ok(rangeAccepts(range, version), `${peer} must accept the sandbox build`);
+      // TableNG in 13.4.0 imports an unavailable @grafana/data/internal entry (dataviz#830).
+      assert.ok(!rangeAccepts(range, '13.4.0'), peer);
+      assert.ok(rangeAccepts(range, '13.4.1'), peer);
+      assert.ok(rangeAccepts(range, '13.4.2'), peer);
+      assert.ok(!rangeAccepts(range, '13.5.0'), peer);
     }
     assert.equal(table.peerDependencies['@grafana/ui'], renderer.peerDependencies['@grafana/ui']);
   });
