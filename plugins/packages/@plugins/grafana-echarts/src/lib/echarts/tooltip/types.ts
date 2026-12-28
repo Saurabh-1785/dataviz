@@ -114,6 +114,10 @@ export interface AnnotationTooltipContent {
   sources?: TooltipSource[];
   /** Set only for an annotation that Grafana saved: the overlay can then show the edit and delete buttons. */
   saved?: { id: string; dashboardUID: string; from: number; to: number };
+  /** Set only for a cluster: the annotations that it joins. The overlay shows each with its own header, in place of the title, text and tags. */
+  cluster?: AnnotationTooltipContent[];
+  /** Set only for an annotation of a cluster: the time of its own header. The header of the tooltip has the time range of the cluster. */
+  time?: string;
 }
 
 /**
@@ -237,6 +241,8 @@ export type TooltipSink = (model: TooltipModel) => void;
 
 /** The tooltip of the panel at the time of another panel, or `null` when it has no row at that time. */
 export type SyncedTooltip = (time: number) => TooltipModel | null;
+
+export type PointerTooltip = (x: number, y: number) => TooltipModel | null;
 
 /**
  * The "All"-mode tooltip options shared with Grafana's common tooltip: hide rows

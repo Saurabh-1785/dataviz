@@ -3,6 +3,7 @@ import { type ChartContext, type EChartBuildOption } from 'lib/echarts/charts/ty
 import { type EChartsType } from 'lib/echarts/echarts';
 import { applyGeoView, type GeoViewState, readLiveGeoView } from 'lib/echarts/geo/liveView';
 import { buildPanelChartOption } from 'lib/echarts/options/panelOption';
+import { getPlotRect } from 'lib/echarts/plotArea';
 import {
   type LiveForceLayout,
   prepareForceStart,
@@ -36,6 +37,8 @@ interface Options {
   plotTop?: number;
   /** True for a family with a layout in pixels of the plot (`ChartModule.rebuildOnResize`). */
   rebuildOnResize?: boolean;
+  /** True to give the build the grid width of the last draw (`BaseOptionParts.gridWidth`). A new width builds the option again. */
+  measureGrid?: boolean;
   /** The frame that the user zoomed into, for a chart with `ChartModule.getViewport` (`useFlameGraphZoom`). */
   viewRoot?: string;
   /** Receives hovered tooltip content; threaded into the option's formatters. */
@@ -107,7 +110,8 @@ function applyRelationsView(option: EChartBuildOption, view: RelationsViewState)
  *
  * `chartContext` is memoized upstream (Panel.tsx), so this effect — and the
  * option build inside it — skips incidental hover, legend, and size re-renders.
- * With `rebuildOnResize`, a new plot size also builds the option again.
+ * With `rebuildOnResize`, a new plot size also builds the option again. With `measureGrid`, so does a
+ * new grid width after a draw.
  * Building in an effect rather than a `useMemo` keeps the work off the render path.
  */
 export function useChartOption(
@@ -120,6 +124,7 @@ export function useChartOption(
     plotHeight,
     plotTop = 0,
     rebuildOnResize = false,
+    measureGrid = false,
     viewRoot,
     tooltipSink,
     tooltipPointerTime,
@@ -130,13 +135,35 @@ export function useChartOption(
     yAxesRef,
   }: Options
 ): void {
+  // ECharts calculates the grid in its layout, so the width is known only after a draw. Whole pixels, so a
+  // build that moves the grid by a part of a pixel does not start one more build.
+  const [measuredGridWidth, setGridWidth] = useState<number>();
+  useEffect(() => {
+    if (!chart || !measureGrid) {
+      return undefined;
+    }
+    const measure = () => {
+      const width = getPlotRect(chart)?.width;
+      setGridWidth(width == null ? undefined : Math.round(width));
+    };
+    // https://echarts.apache.org/en/api.html#events.finished
+    chart.on('finished', measure);
+    return () => {
+      // A disposed chart has no listeners (see `useBrushTimeZoom`).
+      if (!chart.isDisposed()) {
+        chart.off('finished', measure);
+      }
+    };
+  }, [chart, measureGrid]);
+  const gridWidth = measureGrid ? measuredGridWidth : undefined;
   // A new size runs the build effect only for a family with a layout in pixels.
-  const sizeKey = rebuildOnResize ? `${plotWidth}x${plotHeight}` : undefined;
+  const sizeKey = rebuildOnResize ? `${plotWidth}x${plotHeight}x${gridWidth}` : undefined;
   const [fontLoadVersion, setFontLoadVersion] = useState(0);
   const optionsRef = useRef({
     isGrafanaLegend,
     plotWidth,
     plotHeight,
+    gridWidth,
     plotTop,
     viewRoot,
     tooltipSink,
@@ -163,6 +190,7 @@ export function useChartOption(
       isGrafanaLegend,
       plotWidth,
       plotHeight,
+      gridWidth,
       plotTop,
       viewRoot,
       tooltipSink,
@@ -170,6 +198,7 @@ export function useChartOption(
       reportTooltipTrigger,
     };
   }, [
+    gridWidth,
     isGrafanaLegend,
     plotHeight,
     plotTop,
@@ -290,10 +319,6 @@ export function useChartOption(
       isPreview: chartContext.options?.isPreview === true,
     });
 
-    // Tell the tooltip controller the resolved trigger so it hides item tooltips
-    // on `mouseout` but keeps axis ("All") tooltips open across the grid.
-    current.reportTooltipTrigger(getTooltipTrigger(option));
-
     // `notMerge` replaces the previous option outright (removing any components
     // the new option omits) instead of merging into it. This effect rebuilds the
     // whole option on every change and the panel switches across chart families
@@ -322,6 +347,9 @@ export function useChartOption(
     if (treemapRoot != null) {
       restoreTreemapRoot(chart, option, treemapRoot);
     }
+    // Tell the tooltip controller the resolved trigger so it hides item tooltips
+    // on `mouseout` but keeps axis ("All") tooltips open across the grid.
+    current.reportTooltipTrigger(getTooltipTrigger(option));
     // `tooltipSink`/`reportTooltipTrigger` are stable (see useEChartsTooltip), so
     // this effect still only re-runs on chart, context, size, or legend changes.
   }, [

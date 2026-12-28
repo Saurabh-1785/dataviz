@@ -12,7 +12,7 @@ import { applyEditorModeDefaults } from 'lib/echarts/options/editorMode';
 import { resolveAnimation } from 'lib/echarts/performance/resolvers';
 import { getTimeBrushOption } from 'lib/echarts/timeBrush';
 import { NOOP_TOOLTIP_SINK } from 'lib/echarts/tooltip/model';
-import { type SyncedTooltip, type TooltipSink } from 'lib/echarts/tooltip/types';
+import { type PointerTooltip, type SyncedTooltip, type TooltipSink } from 'lib/echarts/tooltip/types';
 import { getCrosshairAxisPointer, getNoTooltipOption } from 'lib/echarts/tooltip/option';
 import { buildPanelTooltip } from 'lib/echarts/tooltip/panelTooltip';
 import { stripHiddenValueFields } from 'lib/grafana/fields/fieldConfig';
@@ -38,6 +38,7 @@ export function buildPanelChartOption(
     isGrafanaLegend,
     plotWidth,
     plotHeight,
+    gridWidth,
     plotTop,
     viewRoot,
     tooltipSink,
@@ -67,6 +68,7 @@ export function buildPanelChartOption(
     isGrafanaLegend,
     plotWidth,
     plotHeight,
+    gridWidth,
     plotTop,
     viewRoot,
     tooltipPointerTime,
@@ -120,6 +122,14 @@ export function buildPanelSyncedTooltip(rawCtx: ChartContext): SyncedTooltip | u
     return undefined;
   }
   return chartModule.getSyncedTooltip(resolvePanelContext(rawCtx, NOOP_TOOLTIP_SINK));
+}
+
+export function buildPanelPointerTooltip(rawCtx: ChartContext): PointerTooltip | undefined {
+  const chartModule = resolveChartModule(rawCtx.seriesType);
+  if (!chartModule?.getPointerTooltip) {
+    return undefined;
+  }
+  return chartModule.getPointerTooltip(resolvePanelContext(rawCtx, NOOP_TOOLTIP_SINK));
 }
 
 function resolvePanelContext(rawCtx: ChartContext, sink: TooltipSink): ChartContext {
