@@ -1,6 +1,7 @@
 // Tests of the checked-in `src/renderer/renderer.package.json`. Run: node --test 'scripts/*.test.mjs'
 // (`pnpm run test:ci` runs it after Jest). https://nodejs.org/api/test.html
 import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
 import { describe, test } from 'node:test';
 import {
   RELEASE_FILES,
@@ -77,14 +78,18 @@ describe('renderer.package.json', () => {
     assert.deepEqual(withPeers({ react: '19.x', '@emotion/css': '11.13.5' }), []);
   });
 
-  test('accepts the workspace version and rejects the next minor for the bounded Grafana peers', () => {
-    const bounded = { '@grafana/ui': '>=13.4.1 <13.5.0', '@grafana/data': '>=13.4.1 <13.5.0' };
-    const at = (ui, data) => ({ ...expectedValues(), installedPeers: { '@grafana/ui': ui, '@grafana/data': data } });
-    assert.deepEqual(templateProblems({ ...readTemplate(), peerDependencies: bounded }, at('13.4.1', '13.4.1')), []);
-    const fields = templateProblems({ ...readTemplate(), peerDependencies: bounded }, at('13.5.0', '13.4.1')).map(
-      (problem) => problem.split(':')[0]
-    );
-    assert.deepEqual(fields, ['peerDependencies.@grafana/ui']);
+  test('only advertises Grafana peers built by the TableNG sandbox', () => {
+    // The sandbox bundles the workspace table and renderer together. A wider range would
+    // need a build for each additional release, including patch releases (dataviz#830).
+    const require = createRequire(import.meta.url);
+    const table = require('../../../@grafana/table/package.json');
+    const renderer = readTemplate();
+    for (const peer of ['@grafana/ui', '@grafana/data']) {
+      const { version } = require(`${peer}/package.json`);
+      assert.equal(renderer.peerDependencies[peer], version, `Renderer ${peer}`);
+      assert.equal(table.devDependencies[peer], version, `Table build ${peer}`);
+    }
+    assert.equal(table.peerDependencies['@grafana/ui'], renderer.peerDependencies['@grafana/ui']);
   });
 
   test('rejects a missing peer and a range that does not accept the version', () => {
