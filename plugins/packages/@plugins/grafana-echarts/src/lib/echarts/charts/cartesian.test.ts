@@ -540,3 +540,28 @@ describe('cartesian scatter: number x axis, data issue and line override (#1065)
     expect(resolve?.({ seriesIndex: 0, dataIndex: 1 })).toMatchObject({ rowIndex: 2 });
   });
 });
+
+describe('cartesian scatter: number x axis, fields with one name (#1065)', () => {
+  // Two number fields with the same raw name and different labels, as a Prometheus instant query gives.
+  // Only the X field itself is left out of the series, as core XY chart (`field === x`).
+  it('draws a Y field that has the name of the X field', () => {
+    const frame = toDataFrame({
+      fields: [
+        { name: 'Value', type: FieldType.number, values: [1, 2], labels: { axis: 'x' } },
+        { name: 'Value', type: FieldType.number, values: [3, 4], labels: { axis: 'y' } },
+      ],
+    });
+    const ctx = context([frame], {}, 'scatter');
+
+    expect(cartesianChartModule.getDataIssue?.(ctx)).toBeUndefined();
+    expect(build(ctx).series).toEqual([
+      expect.objectContaining({
+        type: 'scatter',
+        data: [
+          [1, 3],
+          [2, 4],
+        ],
+      }),
+    ]);
+  });
+});
