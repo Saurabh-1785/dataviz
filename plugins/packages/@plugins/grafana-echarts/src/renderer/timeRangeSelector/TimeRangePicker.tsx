@@ -12,8 +12,6 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useMedia } from 'react-use';
 import { rootClassName } from '../rootStyles';
 import { flipWhenShort, MAX_HEIGHT_VAR } from './floating';
-import { getModalStyles } from './getModalStyles';
-import { selectors } from './selectors';
 import { formattedRange } from './pickerLabelHelpers';
 import { TimePickerButtonLabel } from './TimePickerButtonLabel';
 import { TimePickerTooltip } from './TimePickerTooltip';
@@ -108,7 +106,6 @@ export function TimeRangePicker(props: TimeRangePickerProps) {
   );
 
   const styles = useStyles2(getStyles);
-  const { modalBackdrop } = useStyles2(getModalStyles);
 
   const variant = isOnCanvas ? 'canvas' : 'default';
 
@@ -127,7 +124,7 @@ export function TimeRangePicker(props: TimeRangePickerProps) {
         interactive
       >
         <ToolbarButton
-          data-testid={selectors.components.TimePicker.openButton}
+          data-testid="data-testid TimePicker Open Button"
           aria-label={t('time-picker.range-picker.current-time-selected', 'Time range selected: {{currentTimeRange}}', {
             currentTimeRange,
           })}
@@ -143,13 +140,8 @@ export function TimeRangePicker(props: TimeRangePickerProps) {
       </Tooltip>
       {isOpen && (
         <Portal zIndex={theme.zIndex.modal}>
-          <div data-testid={selectors.components.TimePicker.overlayContent}>
-            <div
-              ref={backdropRef}
-              role="presentation"
-              className={cx(modalBackdrop, styles.backdrop)}
-              {...underlayProps}
-            />
+          <div data-testid="data-testid TimePicker Overlay Content">
+            <div ref={backdropRef} role="presentation" className={styles.backdrop} {...underlayProps} />
             <FocusScope contain autoFocus restoreFocus>
               <section
                 className={cx(rootClassName(theme), styles.content)}
@@ -199,6 +191,16 @@ export const getStyles = (theme: GrafanaTheme2) => {
       },
     }),
     backdrop: css({
+      position: 'fixed',
+      zIndex: theme.zIndex.modalBackdrop,
+      top: 0,
+      right: 0,
+      bottom: 0,
+      left: 0,
+      backgroundColor: theme.components.overlay.background,
+      [theme.transitions.handleMotion('no-preference')]: {
+        transition: theme.transitions.create('opacity', { duration: theme.transitions.duration.standard }),
+      },
       display: 'none',
       [theme.breakpoints.down('sm')]: {
         display: 'block',
