@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.8.0](https://github.com/grafana/dataviz/compare/grafana-relations-panel/v0.7.0...grafana-relations-panel/v0.8.0) (2026-12-28)
+
+
+### 🎉 Features
+
+* **relations:** let a dashboard turn off filters on a derived node by name ([b389060](https://github.com/grafana/dataviz/commit/b3890602f9c3f06a8ac022c6fb3171510f1ed9a2))
+
+
+### 🐛 Bug Fixes
+
+* **echarts:** keep the shared crosshair while the pointer is on a core panel ([7cbf967](https://github.com/grafana/dataviz/commit/7cbf96760ae03d2e20c8f3dffb71dbd52025efd7))
+
 ## [0.7.0](https://github.com/grafana/dataviz/compare/grafana-relations-panel/v0.6.0...grafana-relations-panel/v0.7.0) (2026-12-18)
 
 
